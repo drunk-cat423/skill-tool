@@ -8,7 +8,7 @@ codex plugin add pstack@codex-pstack
 codex plugin list --marketplace codex-pstack --json
 ```
 
-`restore.py --with-pstack --apply` 会安装个人 pstack-auto 及 `~/.agents/pstack-models.md`。它复制下面的模型偏好，但不下载插件、不复制上游缓存、不创建提供方、不迁移凭证，也不发起模型调用。执行前按预览审阅现有文件差异。
+`restore.py --with-pstack --apply` 会安装个人 `pstack-auto`（至 `~/.codex/skills/pstack-auto`，与共享 `~/.agents/skills/` 隔离，避免污染 Antigravity）及 `~/.agents/pstack-models.md`。它复制下面的模型偏好，但不下载插件、不复制上游缓存、不创建提供方、不迁移凭证，也不发起模型调用。执行前按预览审阅现有文件差异。
 
 ## 当前模型分工
 
@@ -48,4 +48,28 @@ GPT 使用官方 Codex；百炼 DS 使用 T3 的 `delegate_task`，不把 DS slu
 
 上游 poteto-mode 默认显式调用。本仓库提供个人 pstack-auto 加上全局规则，让非琐碎工程任务自动读取已安装入口。实际匹配仍由宿主和模型执行，不能保证每次自动触发；第一次可明确选择 `$pstack:poteto-mode` 验证。不要直接修改插件缓存中的 allow_implicit_invocation。
 
-Claude Code、Cursor 等宿主使用各自 port 和 setup，不安装本仓库的 Codex 专用 pstack-auto。新的项目仍需自己的启动、测试和真实行为验证方法。
+## Antigravity (agy)
+
+Antigravity 版上游：https://github.com/pstack-ports/agy-pstack-next （已核对 v4.0.0：插件名简化为 `pstack`，主协调技能为 `poteto-mode`，共 13 个技能 + 1 个常驻规则 `rules/AGENTS.md`）。
+
+```powershell
+# 1. 安装（或更新）插件
+agy plugin install https://github.com/pstack-ports/agy-pstack-next
+git -C "$env:USERPROFILE\.gemini\config\plugins\agy-pstack-next" pull --ff-only origin main
+
+# 2. 恢复 Antigravity 全局规则（包含 poteto-mode 与专项技能的自动路由）
+python scripts/restore.py --agent antigravity --apply
+
+# 3. 仅汉化斜杠菜单与插件简介（保留给 AI 阅读的英文正文不变）
+python scripts/localize_agy_pstack.py
+python scripts/localize_agy_pstack.py --apply
+
+# 4. 验证插件结构与一致性
+agy plugin validate --strict --json "$env:USERPROFILE\.gemini\config\plugins\agy-pstack-next"
+node "$env:USERPROFILE\.gemini\config\plugins\agy-pstack-next\scripts\check-conformance.mjs"
+```
+
+- **宿主适配**：Antigravity 通过 `templates/GEMINI.md` 自动触发 `poteto-mode` 及 `crucible` / `interrogate` / `understand` / `reframe` / `no-prose` / `statechart` / `*-verification-skill`，默认沿用当前会话模型，不读取 Codex 专用的 `~/.agents/pstack-models.md`；不安装 Codex 专用的 `pstack-auto`。
+- **更新插件前保留汉化**：若已运行过 `localize_agy_pstack.py --apply`，后续拉取上游更新前可先执行 `git -C ... stash` 再 `pull` 并重跑 `python scripts/localize_agy_pstack.py --apply`（或 `git stash pop`）。
+
+Claude Code、Cursor 等其他宿主使用各自 port 和 setup，不安装本仓库的 Codex 专用 pstack-auto。新的项目仍需自己的启动、测试和真实行为验证方法。

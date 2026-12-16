@@ -35,7 +35,8 @@ class RestoreTests(unittest.TestCase):
         self.assertGreater(first['written'], 0)
         rules = self.home / '.codex/AGENTS.md'
         self.assertEqual(rules.read_bytes(), (ROOT / 'templates/AGENTS.md').read_bytes())
-        self.assertTrue((self.home / '.agents/skills/pstack-auto/SKILL.md').is_file())
+        self.assertTrue((self.home / '.codex/skills/pstack-auto/SKILL.md').is_file())
+        self.assertFalse((self.home / '.agents/skills/pstack-auto').exists())
         before = rules.stat().st_mtime_ns
         second = self.run_restore('--with-pstack', '--apply')
         self.assertEqual(second['written'], 0)
@@ -70,6 +71,25 @@ class RestoreTests(unittest.TestCase):
         self.assertTrue((self.home / '.claude/skills/ego-browser/SKILL.md').is_file())
         self.assertFalse((self.home / '.codex').exists())
         self.assertFalse((self.home / '.claude/skills/pstack-auto').exists())
+
+    def test_antigravity_uses_gemini_rules_without_codex_pstack(self):
+        self.run_restore('--agent', 'antigravity', '--apply')
+        rules = self.home / '.gemini/config/GEMINI.md'
+        self.assertTrue(rules.is_file())
+        self.assertEqual(rules.read_bytes(), (ROOT / 'templates/GEMINI.md').read_bytes())
+        self.assertTrue((self.home / '.agents/skills/ego-browser/SKILL.md').is_file())
+        self.assertFalse((self.home / '.codex').exists())
+        self.assertFalse((self.home / '.agents/skills/pstack-auto').exists())
+
+    def test_antigravity_rejects_codex_with_pstack_flag(self):
+        result = subprocess.run(
+            [sys.executable, str(RESTORE), '--home', str(self.home), '--agent', 'antigravity', '--with-pstack'],
+            capture_output=True,
+            text=True,
+            encoding='utf-8',
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(self.home.exists())
 
     def test_custom_destination_is_honored(self):
         rules = self.home / 'custom/instructions.md'

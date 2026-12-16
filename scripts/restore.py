@@ -28,7 +28,7 @@ class PlannedFile:
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--agent', choices=['codex', 'claude', 'generic'], default='codex')
+    parser.add_argument('--agent', choices=['codex', 'claude', 'antigravity', 'generic'], default='codex')
     parser.add_argument('--home', type=Path, help='Explicit target user directory; useful for isolated testing')
     parser.add_argument('--rules-file', type=Path)
     parser.add_argument('--skills-dir', type=Path)
@@ -48,9 +48,14 @@ def destinations(args):
     codex_home = home / '.codex'
     if args.home is None and os.environ.get('CODEX_HOME'):
         codex_home = Path(os.environ['CODEX_HOME']).expanduser().absolute()
-    default_rules = codex_home / 'AGENTS.md' if args.agent == 'codex' else home / '.claude' / 'CLAUDE.md'
+    if args.agent == 'codex':
+        default_rules = codex_home / 'AGENTS.md'
+    elif args.agent == 'claude':
+        default_rules = home / '.claude' / 'CLAUDE.md'
+    else:
+        default_rules = home / '.gemini' / 'config' / 'GEMINI.md'
     default_skills = home / ('.claude' if args.agent == 'claude' else '.agents') / 'skills'
-    return home, (args.rules_file or default_rules).expanduser().absolute(), (args.skills_dir or default_skills).expanduser().absolute()
+    return home, codex_home, (args.rules_file or default_rules).expanduser().absolute(), (args.skills_dir or default_skills).expanduser().absolute()
 
 
 def reject_linked_target(path):
@@ -66,16 +71,21 @@ def reject_linked_target(path):
 
 
 def build_plan(args):
-    home, rules, skills = destinations(args)
-    rules_template = 'AGENTS.md' if args.agent == 'codex' else 'CLAUDE.md'
+    home, codex_home, rules, skills = destinations(args)
+    rules_template = {
+        'codex': 'AGENTS.md',
+        'antigravity': 'GEMINI.md',
+    }.get(args.agent, 'CLAUDE.md')
     pairs = [(REPO / 'templates' / rules_template, rules)]
     names = ['restore-dev-environment', 'ego-browser', 'setup-cua-driver']
-    if args.with_pstack:
-        names.append('pstack-auto')
-        pairs.append((REPO / 'templates' / 'pstack-models.md', home / '.agents' / 'pstack-models.md'))
     for name in names:
         source_dir = REPO / 'skills' / name
         pairs.extend((source, skills / name / source.relative_to(source_dir)) for source in sorted(source_dir.rglob('*')) if source.is_file())
+    if args.with_pstack:
+        source_dir = REPO / 'skills' / 'pstack-auto'
+        codex_skills = codex_home / 'skills'
+        pairs.extend((source, codex_skills / 'pstack-auto' / source.relative_to(source_dir)) for source in sorted(source_dir.rglob('*')) if source.is_file())
+        pairs.append((REPO / 'templates' / 'pstack-models.md', home / '.agents' / 'pstack-models.md'))
     plan = []
     targets = set()
     for source, target in pairs:

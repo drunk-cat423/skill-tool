@@ -10,15 +10,30 @@ import sys
 import tomllib
 
 
+def read_agy_pstack_version(home):
+    manifest = home / '.gemini/config/plugins/agy-pstack-next/plugin.json'
+    if not manifest.is_file():
+        return None
+    try:
+        data = json.loads(manifest.read_text(encoding='utf-8-sig'))
+    except (OSError, json.JSONDecodeError):
+        return None
+    version = data.get('version') if isinstance(data, dict) else None
+    return version if isinstance(version, str) else None
+
+
 def inspect(home, codex_home):
     ego = shutil.which('ego-browser')
     cua = shutil.which('cua-driver')
+    agy = shutil.which('agy')
     if sys.platform == 'win32':
         ego_fallback = home / '.local/share/ego/active_version_dir/ego-browser.exe'
         local = Path(os.environ.get('LOCALAPPDATA', home / 'AppData/Local'))
         cua_fallback = local / 'Programs/Cua/cua-driver/bin/cua-driver.exe'
+        agy_fallback = local / 'agy/bin/agy.exe'
         ego = ego or (str(ego_fallback) if ego_fallback.is_file() else None)
         cua = cua or (str(cua_fallback) if cua_fallback.is_file() else None)
+        agy = agy or (str(agy_fallback) if agy_fallback.is_file() else None)
     config_path = codex_home / 'config.toml'
     settings = tomllib.loads(config_path.read_text(encoding='utf-8-sig')) if config_path.is_file() else {}
     agents = settings.get('agents', {})
@@ -35,10 +50,15 @@ def inspect(home, codex_home):
                     enabled = entry.get('enabled', True)
             if enabled:
                 enabled_legacy.append(name)
+    codex_pstack_auto = (codex_home / 'skills/pstack-auto/SKILL.md').is_file()
+    shared_pstack_auto = (home / '.agents/skills/pstack-auto/SKILL.md').is_file()
     return {
         'platform': sys.platform,
-        'commands': {'ego': ego, 'cua': cua, 'codex': shutil.which('codex')},
+        'commands': {'ego': ego, 'cua': cua, 'codex': shutil.which('codex'), 'agy': agy},
         'codexRulesPresent': (codex_home / 'AGENTS.md').is_file(),
+        'antigravityRulesPresent': (home / '.gemini/config/GEMINI.md').is_file(),
+        'antigravityPstackVersion': read_agy_pstack_version(home),
+        'codexPstackAutoIsolated': codex_pstack_auto and not shared_pstack_auto,
         'cuaMcpConfigured': 'cua-driver' in settings.get('mcp_servers', {}),
         'cuaOfficialSkillPresent': (home / '.agents/skills/cua-driver/SKILL.md').is_file(),
         'pstackPreferencesPresent': (home / '.agents/pstack-models.md').is_file(),

@@ -32,6 +32,20 @@ python scripts/restore.py --with-pstack --apply
 3. 如果要恢复 pstack，按 [pstack 设置](docs/pstack.md)安装插件。恢复脚本中的 `--with-pstack` 只安装个人入口和角色偏好，不等于已经安装插件。
 4. 重启 agent，执行 [验收清单](docs/verification.md)。官方工具的提示、帮助和权限要求优先于本文的历史样例。
 
+## Antigravity (agy)
+
+Antigravity 全局规则位于 `~/.gemini/config/GEMINI.md`，可与 Codex 共享 `~/.agents/skills/`，但不使用 Codex 专用的 `pstack-auto`：
+
+```powershell
+python scripts/restore.py --agent antigravity
+python scripts/restore.py --agent antigravity --apply
+agy plugin install https://github.com/pstack-ports/agy-pstack-next
+python scripts/localize_agy_pstack.py --apply
+```
+
+- `restore.py --agent antigravity --apply` 会写入 `templates/GEMINI.md`（含 `agy-pstack-next` v4.0.0 的 `poteto-mode` 自动触发边界与专项子技能路由）以及共享工具 Skill；`--with-pstack` 安装的 Codex 入口会放进 `~/.codex/skills/pstack-auto`，不会污染 `~/.agents/skills/`。
+- `localize_agy_pstack.py` 先预览（不加 `--apply` 仅输出 JSON），加上 `--apply` 后仅汉化斜杠菜单和插件详情页展示用的 `description` 与 `suggestedPrompts`，不改写任何给 AI 执行的英文正文。
+
 ## 换成 Claude Code 或其他 agent
 
 恢复脚本也支持 Claude Code 的规则和 Skill 位置：
@@ -66,12 +80,14 @@ Cua Driver 与 Codex 内置 Computer Use 不是同一产品。Vercel agent-deskt
 - `skills/restore-dev-environment/`：恢复入口。
 - `skills/ego-browser/`：本仓库编写的轻量入口，实际 API 指引由安装版本的 `ego-browser skill` 提供；不冒充供应商完整 Skill。
 - `skills/setup-cua-driver/`：安装、接入、冲突处理和验收指引。实际操作使用官方安装的 `cua-driver` Skill。
-- `skills/pstack-auto/`：Codex 可选自动入口，不修改上游插件缓存。
+- `skills/pstack-auto/`：Codex 可选自动入口（安装到 `~/.codex/skills/pstack-auto`，与共享 `~/.agents/skills/` 隔离），不修改上游插件缓存。
 - [`templates/AGENTS.md`](templates/AGENTS.md)：Codex 的用户级规则。
 - [`templates/CLAUDE.md`](templates/CLAUDE.md)：Claude Code 的用户级规则，也用作其他 agent 的通用模板。
+- [`templates/GEMINI.md`](templates/GEMINI.md)：Antigravity 的用户级规则（含 `agy-pstack-next` 自动路由与宿主适配约束）。
 - `templates/pstack-models.md`：Sol / Luna / 百炼 DS 分工、预算换算、T3 路由与 Astra 上限；详见 [pstack 设置](docs/pstack.md)。
 - `scripts/restore.py`：有预览、冲突检查和备份的文件恢复器。
-- `scripts/doctor.py`：只读检查工具是否存在及 Codex 覆盖项，不输出凭证，不启动 GUI。
+- `scripts/localize_agy_pstack.py`：只汉化 Antigravity `agy-pstack-next` 插件展示用简介的幂等工具。
+- `scripts/doctor.py`：只读检查工具是否存在及 Codex/Antigravity 配置状态，不输出凭证，不启动 GUI。
 
 本仓库不保存 auth.json、完整 config.toml、MCP 令牌、浏览器 profile、cookie、代理订阅、GUI 主题或 Codex 内置运行时路径。账号登录和系统授权在新机器上重新完成。
 
