@@ -92,7 +92,8 @@ def resolve_plugin_dir(args) -> Path:
     if args.plugin_dir is not None:
         return args.plugin_dir.expanduser().absolute()
     home = (args.home or Path.home()).expanduser().absolute()
-    return home / ".gemini" / "config" / "plugins" / "agy-pstack-next"
+    plugins = home / ".gemini/config/plugins"
+    return plugins / "pstack" if (plugins / "pstack/plugin.json").is_file() else plugins / "agy-pstack-next"
 
 
 def render_skill_content(raw_bytes: bytes, lines: list[str], skill_path: Path) -> bytes:

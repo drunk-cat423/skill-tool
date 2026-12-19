@@ -27,32 +27,25 @@ class DoctorTests(unittest.TestCase):
             self.assertNotIn('do-not-print-this-value', result.stdout)
             self.assertEqual(config.read_bytes(), before)
 
-    def test_reports_antigravity_and_pstack_auto_isolation(self):
+    def test_reports_antigravity_and_codex_plugin_cache(self):
         with tempfile.TemporaryDirectory() as scratch:
             home = Path(scratch)
             gemini_rules = home / '.gemini/config/GEMINI.md'
             gemini_rules.parent.mkdir(parents=True)
             gemini_rules.write_text('# GEMINI', encoding='utf-8')
-            plugin_json = home / '.gemini/config/plugins/agy-pstack-next/plugin.json'
+            plugin_json = home / '.gemini/config/plugins/pstack/plugin.json'
             plugin_json.parent.mkdir(parents=True)
             plugin_json.write_text(json.dumps({'name': 'pstack', 'version': '4.0.0'}), encoding='utf-8')
-            codex_pstack = home / '.codex/skills/pstack-auto/SKILL.md'
+            codex_pstack = home / '.codex/plugins/cache/codex-pstack/pstack/0.15.51/.codex-plugin/plugin.json'
             codex_pstack.parent.mkdir(parents=True)
-            codex_pstack.write_text('# codex only', encoding='utf-8')
+            codex_pstack.write_text('{}', encoding='utf-8')
 
             result = subprocess.run([sys.executable, str(DOCTOR), '--home', str(home)], capture_output=True, text=True, encoding='utf-8')
             self.assertEqual(result.returncode, 0, result.stderr)
             payload = json.loads(result.stdout)
             self.assertTrue(payload['antigravityRulesPresent'])
             self.assertEqual(payload['antigravityPstackVersion'], '4.0.0')
-            self.assertTrue(payload['codexPstackAutoIsolated'])
-
-            shared_pstack = home / '.agents/skills/pstack-auto/SKILL.md'
-            shared_pstack.parent.mkdir(parents=True)
-            shared_pstack.write_text('# leaked', encoding='utf-8')
-            result2 = subprocess.run([sys.executable, str(DOCTOR), '--home', str(home)], capture_output=True, text=True, encoding='utf-8')
-            self.assertEqual(result2.returncode, 0, result2.stderr)
-            self.assertFalse(json.loads(result2.stdout)['codexPstackAutoIsolated'])
+            self.assertEqual(payload['codexPstackCachedVersions'], ['0.15.51'])
 
 
 if __name__ == '__main__':

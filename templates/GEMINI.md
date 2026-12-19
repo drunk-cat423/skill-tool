@@ -16,7 +16,7 @@
 
 ## Pstack 工程工作流
 
-- **自动触发边界**：遇到非琐碎的软件工程任务（跨文件/跨模块功能开发、疑难 Bug 根因排查、调用方迁移式重构、性能优化、多阶段复杂工程）时，先主动读取已安装 `pstack` 插件的 `poteto-mode` Skill（`~/.gemini/config/plugins/agy-pstack-next/skills/poteto-mode/SKILL.md`），按对应任务形态（`diagnose` / `build` / `hillclimb` / `program` / `ship`）与 `swarm-contract.md` 推进，无需等用户每次显式输入 `/poteto-mode`。
+- **自动触发边界**：遇到非琐碎的软件工程任务（跨文件/跨模块功能开发、疑难 Bug 根因排查、调用方迁移式重构、性能优化、多阶段复杂工程）时，先主动读取已安装 `pstack` 插件的 `poteto-mode` Skill（`~/.gemini/config/plugins/pstack/skills/poteto-mode/SKILL.md`），按对应任务形态（`diagnose` / `build` / `hillclimb` / `program` / `ship`）与 `swarm-contract.md` 推进，无需等用户每次显式输入 `/poteto-mode`。
 - **轻量任务不套流程**：普通问答、信息检索、网页摘要、翻译、媒体处理及简单明确的局部修改直接处理，不为套流程启动 `poteto-mode` 或 `swarm`；用户明确指定其他流程（如 `/boost`、`/teamwork` 或单线程快修）时遵从用户。
 - **专项任务直达子技能**：多方案架构/设计对比优先读 `crucible`；对抗式 diff 审查或影响面分析优先读 `interrogate`；摸清陌生模块实现或历史原因优先读 `understand`；读写 `.ts`/`.tsx` 按需参考 `typescript-best-practices`；复杂状态机/并发/协议形式化验证读 `statechart`；需求模糊拆解读 `reframe`；规则/提示词去冗余读 `no-prose`；缺少或漂移的端到端验证用 `create-verification-skill` / `maintain-verification-skill`（或对应 `*-formal-*`）。
 - **Antigravity 适配约束**：默认沿用当前会话模型，不读取 Codex 专用的 `~/.agents/pstack-models.md` 或跨宿主模型路由，除非用户明确指定其他模型。`pstack` 与 `swarm` 流程不放宽下方浏览器、桌面和权限规则，委派给 worker 的 brief 必须显式传递这些约束。

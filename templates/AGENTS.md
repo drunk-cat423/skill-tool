@@ -15,7 +15,8 @@
 
 ## pstack 与验证
 
-- 非琐碎的软件开发、Bug 修复、重构、架构、性能或工程验证任务，先使用全局 `pstack-auto` Skill，读取并执行已安装的 `pstack:poteto-mode` 及 Codex adapter；无需用户每次手动点选。用户明确指定其他流程时遵从。
+- 非琐碎的软件开发、Bug 修复、重构、架构、性能或工程验证任务，直接读取并执行已安装的 `pstack:poteto-mode` 及 Codex adapter；无需用户每次手动点选。用户明确指定其他流程时遵从。
+- 若技能列表未显示该入口，按 Codex 插件列表中的启用版本定位 `plugins/cache/codex-pstack/pstack/<version>/.agents/skills/poteto-mode/SKILL.md`，并读取同目录的 `references/codex.md`。
 - 普通问答、翻译、网页摘要、媒体处理及简单明确的局部修改直接处理，不为套流程启用 pstack。插件不可用时如实说明，不声称已经启用。
 - Skill 按任务选择，选中后完整读取入口，只读当前分支需要的参考资料；不机械加载所有技能或项目文档。
 - 复用现有模式和验证工具，采用最小充分改动及检查；不默认全量测试，不为凑覆盖率新增测试。修 Bug 优先重走原失败路径，界面改动实际检查受影响交互；无法验证时说明缺口。

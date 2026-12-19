@@ -35,7 +35,8 @@ class RestoreTests(unittest.TestCase):
         self.assertGreater(first['written'], 0)
         rules = self.home / '.codex/AGENTS.md'
         self.assertEqual(rules.read_bytes(), (ROOT / 'templates/AGENTS.md').read_bytes())
-        self.assertTrue((self.home / '.codex/skills/pstack-auto/SKILL.md').is_file())
+        self.assertTrue((self.home / '.agents/pstack-models.md').is_file())
+        self.assertFalse((self.home / '.codex/skills/pstack-auto').exists())
         self.assertFalse((self.home / '.agents/skills/pstack-auto').exists())
         before = rules.stat().st_mtime_ns
         second = self.run_restore('--with-pstack', '--apply')

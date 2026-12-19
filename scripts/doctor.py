@@ -11,7 +11,10 @@ import tomllib
 
 
 def read_agy_pstack_version(home):
-    manifest = home / '.gemini/config/plugins/agy-pstack-next/plugin.json'
+    plugins = home / '.gemini/config/plugins'
+    manifest = plugins / 'pstack/plugin.json'
+    if not manifest.is_file():
+        manifest = plugins / 'agy-pstack-next/plugin.json'
     if not manifest.is_file():
         return None
     try:
@@ -50,15 +53,14 @@ def inspect(home, codex_home):
                     enabled = entry.get('enabled', True)
             if enabled:
                 enabled_legacy.append(name)
-    codex_pstack_auto = (codex_home / 'skills/pstack-auto/SKILL.md').is_file()
-    shared_pstack_auto = (home / '.agents/skills/pstack-auto/SKILL.md').is_file()
+    cache = codex_home / 'plugins/cache/codex-pstack/pstack'
     return {
         'platform': sys.platform,
         'commands': {'ego': ego, 'cua': cua, 'codex': shutil.which('codex'), 'agy': agy},
         'codexRulesPresent': (codex_home / 'AGENTS.md').is_file(),
         'antigravityRulesPresent': (home / '.gemini/config/GEMINI.md').is_file(),
         'antigravityPstackVersion': read_agy_pstack_version(home),
-        'codexPstackAutoIsolated': codex_pstack_auto and not shared_pstack_auto,
+        'codexPstackCachedVersions': sorted(p.parent.parent.name for p in cache.glob('*/.codex-plugin/plugin.json')),
         'cuaMcpConfigured': 'cua-driver' in settings.get('mcp_servers', {}),
         'cuaOfficialSkillPresent': (home / '.agents/skills/cua-driver/SKILL.md').is_file(),
         'pstackPreferencesPresent': (home / '.agents/pstack-models.md').is_file(),

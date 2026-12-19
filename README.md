@@ -29,12 +29,12 @@ python scripts/restore.py --with-pstack --apply
 
 1. [安装 Ego Lite 并完成首次引导](docs/ego-lite.md)。Windows 从官网下载并安装，没有在此伪造一键安装脚本。
 2. [安装 Cua Driver，并仅接入要使用的 agent](docs/cua-driver.md)。官方 `connect --client codex` 会安装其正式 Skill 并注册 MCP。
-3. 如果要恢复 pstack，按 [pstack 设置](docs/pstack.md)安装插件。恢复脚本中的 `--with-pstack` 只安装个人入口和角色偏好，不等于已经安装插件。
+3. 按 [pstack 设置](docs/pstack.md)安装插件并按需汉化。恢复时加 `--with-pstack` 只会额外安装角色偏好。
 4. 重启 agent，执行 [验收清单](docs/verification.md)。官方工具的提示、帮助和权限要求优先于本文的历史样例。
 
 ## Antigravity (agy)
 
-Antigravity 全局规则位于 `~/.gemini/config/GEMINI.md`，可与 Codex 共享 `~/.agents/skills/`，但不使用 Codex 专用的 `pstack-auto`：
+Antigravity 全局规则位于 `~/.gemini/config/GEMINI.md`，可与 Codex 共享 `~/.agents/skills/`。两个宿主分别安装各自的 pstack 插件。
 
 ```powershell
 python scripts/restore.py --agent antigravity
@@ -43,7 +43,7 @@ agy plugin install https://github.com/pstack-ports/agy-pstack-next
 python scripts/localize_agy_pstack.py --apply
 ```
 
-- `restore.py --agent antigravity --apply` 会写入 `templates/GEMINI.md`（含 `agy-pstack-next` v4.0.0 的 `poteto-mode` 自动触发边界与专项子技能路由）以及共享工具 Skill；`--with-pstack` 安装的 Codex 入口会放进 `~/.codex/skills/pstack-auto`，不会污染 `~/.agents/skills/`。
+- `restore.py --agent antigravity --apply` 会安装 `templates/GEMINI.md` 和共享工具技能。全局规则直接读取 Antigravity 插件中的 `poteto-mode`。
 - `localize_agy_pstack.py` 先预览（不加 `--apply` 仅输出 JSON），加上 `--apply` 后仅汉化斜杠菜单和插件详情页展示用的 `description` 与 `suggestedPrompts`，不改写任何给 AI 执行的英文正文。
 
 ## 换成 Claude Code 或其他 agent
@@ -69,7 +69,7 @@ python scripts/restore.py --agent generic --rules-file /absolute/path/to/agent-r
 |---|---|
 | 搜索、打开原始网页、页面交互 | Ego Lite / ego-browser |
 | Windows/macOS/Linux 原生应用、系统窗口、文件选择框 | cua.ai Cua Driver |
-| 非琐碎工程任务 | 可选 pstack，通过本地 pstack-auto 加载；Luna 执行明确任务，Sol 处理常规与复杂开发，百炼 DS 独立审核 |
+| 非琐碎工程任务 | 全局规则直接读取已安装插件的 poteto-mode。模型分工见 [pstack 设置](docs/pstack.md) |
 | 桌面输入 | 先精确窗口、语义元素、background；禁止自动前台回退 |
 | Astra | 默认及最高 Medium，不通过其他角色或接口绕过 |
 
@@ -80,7 +80,7 @@ Cua Driver 与 Codex 内置 Computer Use 不是同一产品。Vercel agent-deskt
 - `skills/restore-dev-environment/`：恢复入口。
 - `skills/ego-browser/`：本仓库编写的轻量入口，实际 API 指引由安装版本的 `ego-browser skill` 提供；不冒充供应商完整 Skill。
 - `skills/setup-cua-driver/`：安装、接入、冲突处理和验收指引。实际操作使用官方安装的 `cua-driver` Skill。
-- `skills/pstack-auto/`：Codex 可选自动入口（安装到 `~/.codex/skills/pstack-auto`，与共享 `~/.agents/skills/` 隔离），不修改上游插件缓存。
+- `scripts/localize_codex_pstack.py` 和 `scripts/codex_pstack_zh.json` 用于汉化 Codex 技能菜单和插件详情，写入前备份原文件。
 - [`templates/AGENTS.md`](templates/AGENTS.md)：Codex 的用户级规则。
 - [`templates/CLAUDE.md`](templates/CLAUDE.md)：Claude Code 的用户级规则，也用作其他 agent 的通用模板。
 - [`templates/GEMINI.md`](templates/GEMINI.md)：Antigravity 的用户级规则（含 `agy-pstack-next` 自动路由与宿主适配约束）。

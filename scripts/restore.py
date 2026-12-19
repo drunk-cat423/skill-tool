@@ -32,7 +32,7 @@ def parse_args(argv=None):
     parser.add_argument('--home', type=Path, help='Explicit target user directory; useful for isolated testing')
     parser.add_argument('--rules-file', type=Path)
     parser.add_argument('--skills-dir', type=Path)
-    parser.add_argument('--with-pstack', action='store_true', help='Install optional Codex pstack entry and preferences')
+    parser.add_argument('--with-pstack', action='store_true', help='Install Codex pstack model preferences')
     parser.add_argument('--apply', action='store_true', help='Write the previewed files')
     parser.add_argument('--overwrite', action='store_true', help='Back up and replace differing repository-owned target files')
     args = parser.parse_args(argv)
@@ -55,7 +55,7 @@ def destinations(args):
     else:
         default_rules = home / '.gemini' / 'config' / 'GEMINI.md'
     default_skills = home / ('.claude' if args.agent == 'claude' else '.agents') / 'skills'
-    return home, codex_home, (args.rules_file or default_rules).expanduser().absolute(), (args.skills_dir or default_skills).expanduser().absolute()
+    return home, (args.rules_file or default_rules).expanduser().absolute(), (args.skills_dir or default_skills).expanduser().absolute()
 
 
 def reject_linked_target(path):
@@ -71,7 +71,7 @@ def reject_linked_target(path):
 
 
 def build_plan(args):
-    home, codex_home, rules, skills = destinations(args)
+    home, rules, skills = destinations(args)
     rules_template = {
         'codex': 'AGENTS.md',
         'antigravity': 'GEMINI.md',
@@ -82,9 +82,6 @@ def build_plan(args):
         source_dir = REPO / 'skills' / name
         pairs.extend((source, skills / name / source.relative_to(source_dir)) for source in sorted(source_dir.rglob('*')) if source.is_file())
     if args.with_pstack:
-        source_dir = REPO / 'skills' / 'pstack-auto'
-        codex_skills = codex_home / 'skills'
-        pairs.extend((source, codex_skills / 'pstack-auto' / source.relative_to(source_dir)) for source in sorted(source_dir.rglob('*')) if source.is_file())
         pairs.append((REPO / 'templates' / 'pstack-models.md', home / '.agents' / 'pstack-models.md'))
     plan = []
     targets = set()

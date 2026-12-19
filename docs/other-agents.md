@@ -8,7 +8,7 @@
 | 本仓库通用 Skill | ~/.agents/skills | ~/.agents/skills | ~/.claude/skills | --skills-dir 显式指定 |
 | Ego | CLI + 当前 guide | CLI + 当前 guide | CLI + 当前 guide | 有本机 shell 和 Ego 才可用 |
 | CUA | connect --client codex | MCP / CLI + 官方 Skill | connect --client claude | 查官方 connect / mcp-config 支持 |
-| pstack | 可选（pstack-auto 装入 ~/.codex/skills） | agy-pstack-next + GEMINI.md 路由（不装 pstack-auto） | 不安装此 Codex 专用入口 | 使用对应 port 或手动工作流 |
+| pstack | 直接使用插件的 poteto-mode | agy-pstack-next + GEMINI.md 路由 | 使用对应宿主的插件 | 使用对应 port 或手动工作流 |
 
 恢复脚本的 `--home` 用于显式目标目录及隔离测试，不更改系统 HOME。Codex home 在正常运行时尊重 CODEX_HOME；技能目录默认仍位于用户 ~/.agents/skills。定制路径可用 --rules-file 和 --skills-dir。
 

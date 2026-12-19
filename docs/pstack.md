@@ -8,11 +8,29 @@ codex plugin add pstack@codex-pstack
 codex plugin list --marketplace codex-pstack --json
 ```
 
-`restore.py --with-pstack --apply` 会安装个人 `pstack-auto`（至 `~/.codex/skills/pstack-auto`，与共享 `~/.agents/skills/` 隔离，避免污染 Antigravity）及 `~/.agents/pstack-models.md`。它复制下面的模型偏好，但不下载插件、不复制上游缓存、不创建提供方、不迁移凭证，也不发起模型调用。执行前按预览审阅现有文件差异。
+`restore.py --with-pstack --apply` 额外安装 `~/.agents/pstack-models.md`。全局规则直接读取插件的 `poteto-mode` 和 Codex 适配说明。恢复脚本不会下载插件、创建提供方或迁移凭证。
+
+## 汉化 Codex 技能菜单和插件详情
+
+[Codex 0.15.51](https://github.com/pstack-ports/codex-pstack/blob/3679611f0242ad55d4afdd304e8565076b18e4eb/PORTING.md) 和 [Antigravity 4.0.0](https://github.com/pstack-ports/agy-pstack-next/blob/a65942860084eeb0f73721f73fb048ae33a870f9/PORTING.md) 都基于上游 `aa9d1dfec8`。Codex 有 62 个技能。Antigravity 把部分原则放进常驻规则，将 `how`、`why`、`teach` 合并为 `understand`，保留 13 个技能入口。
+
+Codex 从安装缓存读取技能菜单，从本地市场副本读取插件详情。在仓库根目录分别预览两处改动。以下命令适用于默认的 Codex 主目录。
+
+```powershell
+$market = Join-Path $HOME '.codex/.tmp/marketplaces/codex-pstack'
+python scripts/localize_codex_pstack.py
+python scripts/localize_codex_pstack.py --plugin-dir $market
+```
+
+核对路径和 `skippedSkills` 后，给需要汉化的命令加上 `--apply`。缓存里有多个版本时，用 `--plugin-dir` 指定插件列表中启用的版本目录。自定义了 `CODEX_HOME` 时，请按实际位置调整市场路径。
+
+脚本会先备份原文件到 Codex 主目录的 `backups/pstack-localization/`，再更新插件介绍、示例提示和技能描述。命令名、执行正文和调用策略保持原样。新技能缺少译文时会跳过，可在 `scripts/codex_pstack_zh.json` 补充。重复运行时，`changed` 为 0 表示无需写入。
+
+汉化会在本地市场副本留下改动。升级前检查差异并保留已有修改。更新可能覆盖译文，升级后可重新预览并应用。
 
 ## 当前模型分工
 
-以已安装的 pstack 0.15.43 格式维护 9 个现行角色；旧版的 8 个失效角色已移除，不再把全部子任务交给父模型。以下强度均为预算换算后的实际目标。
+模型模板保存角色偏好。下表列出预算换算后的目标强度。
 
 | 工作 | 模型与强度 | 边界 |
 |---|---|---|
@@ -46,7 +64,7 @@ GPT 使用官方 Codex；百炼 DS 使用 T3 的 `delegate_task`，不把 DS slu
 
 若要重新选模型，运行 `$pstack:setup-pstack`，按本机实际可用模型走流程，不照抄旧角色分工。Astra 最高 Medium 的限制始终保留；自然语言约定不是全局技术硬锁。
 
-上游 poteto-mode 默认显式调用。本仓库提供个人 pstack-auto 加上全局规则，让非琐碎工程任务自动读取已安装入口。实际匹配仍由宿主和模型执行，不能保证每次自动触发；第一次可明确选择 `$pstack:poteto-mode` 验证。不要直接修改插件缓存中的 allow_implicit_invocation。
+上游默认显式调用 `poteto-mode`。个人全局规则要求非琐碎工程任务直接读取该入口。首次使用时可用 `$pstack:poteto-mode` 验证。
 
 ## Antigravity (agy)
 
@@ -55,7 +73,7 @@ Antigravity 版上游：https://github.com/pstack-ports/agy-pstack-next （已�
 ```powershell
 # 1. 安装（或更新）插件
 agy plugin install https://github.com/pstack-ports/agy-pstack-next
-git -C "$env:USERPROFILE\.gemini\config\plugins\agy-pstack-next" pull --ff-only origin main
+git -C "$env:USERPROFILE\.gemini\config\plugins\pstack" pull --ff-only origin main
 
 # 2. 恢复 Antigravity 全局规则（包含 poteto-mode 与专项技能的自动路由）
 python scripts/restore.py --agent antigravity --apply
@@ -65,11 +83,11 @@ python scripts/localize_agy_pstack.py
 python scripts/localize_agy_pstack.py --apply
 
 # 4. 验证插件结构与一致性
-agy plugin validate --strict --json "$env:USERPROFILE\.gemini\config\plugins\agy-pstack-next"
-node "$env:USERPROFILE\.gemini\config\plugins\agy-pstack-next\scripts\check-conformance.mjs"
+agy plugin validate --strict --json "$env:USERPROFILE\.gemini\config\plugins\pstack"
+node "$env:USERPROFILE\.gemini\config\plugins\pstack\scripts\check-conformance.mjs"
 ```
 
-- **宿主适配**：Antigravity 通过 `templates/GEMINI.md` 自动触发 `poteto-mode` 及 `crucible` / `interrogate` / `understand` / `reframe` / `no-prose` / `statechart` / `*-verification-skill`，默认沿用当前会话模型，不读取 Codex 专用的 `~/.agents/pstack-models.md`；不安装 Codex 专用的 `pstack-auto`。
+Antigravity 通过 `templates/GEMINI.md` 选择相应技能，默认沿用当前会话模型。
 - **更新插件前保留汉化**：若已运行过 `localize_agy_pstack.py --apply`，后续拉取上游更新前可先执行 `git -C ... stash` 再 `pull` 并重跑 `python scripts/localize_agy_pstack.py --apply`（或 `git stash pop`）。
 
-Claude Code、Cursor 等其他宿主使用各自 port 和 setup，不安装本仓库的 Codex 专用 pstack-auto。新的项目仍需自己的启动、测试和真实行为验证方法。
+Claude Code、Cursor 等其他宿主使用各自的插件和配置流程。
