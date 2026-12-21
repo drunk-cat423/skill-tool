@@ -35,6 +35,8 @@ python scripts/restore.py --with-pstack
 
 ## Antigravity (agy)
 
+要保留旧对话，见[把 AGY 聊天迁到 Codex 并在 Orca 里续聊](docs/agy-chat-migration.md)。下面的环境恢复命令不处理聊天历史。
+
 Antigravity 全局规则位于 `~/.gemini/config/GEMINI.md`，可与 Codex 共享 `~/.agents/skills/`。两个宿主分别安装各自的 pstack 插件。
 
 ```powershell
