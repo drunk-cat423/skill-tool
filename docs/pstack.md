@@ -1,5 +1,7 @@
 # 可选：恢复 pstack
 
+> 当前 Codex 使用 [Astra 主控和 Luna 执行](agent-setup-2026-12.md)。本文保留安装、汉化和旧版模板的说明。恢复器仍写入 `~/.agents/pstack-models.md`，当前 Codex 适配器默认读取 `~/.codex/pstack-models.md`。
+
 Codex 版上游：https://github.com/pstack-ports/codex-pstack 。以下是已验证版本的安装入口；新环境先用 CLI help 核实支持。
 
 ```sh
@@ -28,7 +30,7 @@ python scripts/localize_codex_pstack.py --plugin-dir $market
 
 汉化会在本地市场副本留下改动。升级前检查差异并保留已有修改。更新可能覆盖译文，升级后可重新预览并应用。
 
-## 当前模型分工
+## 旧版恢复模板的模型分工
 
 模型模板保存角色偏好。下表列出预算换算后的目标强度。
 
@@ -48,9 +50,9 @@ Terra 不再作为默认开发或审查席。Sol 已是主模型时，可直接�
 
 模板保留 `# budget: medium`，按当前 setup-pstack 规则，显式起始强度降低一级：角色行中的 `high` 实际为 Medium，`xhigh` 实际为 High。只换算一次，不把起始值直接传给子 Agent。DS 行不填 effort，调用时使用提供方自身默认，不继承 Codex 的 reasoningEffort。模型名称与强度是两个字段，不拼接模型 slug。
 
-项目 `.agents/pstack-models.md` 优先于个人配置。宿主的默认项和具名角色 TOML 也可能覆盖选择，需核对实际调用参数。恢复器不修改 config.toml 或具名角色配置；这里的模型优化也不改变主会话模型。个人规则模板仍按恢复器的预览、冲突检查和显式替换规则处理。
+旧模板查找项目的 `.agents/pstack-models.md`。当前 Codex 适配器优先查找项目的 `.codex/pstack-models.md`。恢复器不修改 `config.toml` 或具名角色配置。请核对实际调用参数。
 
-## T3 中的跨提供方路由
+## 旧版 T3 跨提供方路由
 
 GPT 使用官方 Codex；百炼 DS 使用 T3 的 `delegate_task`，不把 DS slug 传给只支持 GPT 的原生 spawn。当前路由偏好为：
 
@@ -62,7 +64,7 @@ GPT 使用官方 Codex；百炼 DS 使用 T3 的 `delegate_task`，不把 DS slu
 
 新机器不一定存在 `bailian` 这个提供方别名。缺失时明确报告，保留配置并暂停该席位，不静默改走 deepseek_official 或继承父模型。其他宿主先发现其授权的跨提供方能力，不照搬 T3 参数或安装新路由。能力目录可见、实际调用成功与审核质量是不同的验证层次；配置文件不是强制执行的路由器。
 
-若要重新选模型，运行 `$pstack:setup-pstack`，按本机实际可用模型走流程，不照抄旧角色分工。Astra 最高 Medium 的限制始终保留；自然语言约定不是全局技术硬锁。
+若要重新选模型，运行 `$pstack:setup-pstack`，核对本机可用模型和目标配置路径。上面的 Astra Medium 限制只适用于旧方案。
 
 上游默认显式调用 `poteto-mode`。个人全局规则要求非琐碎工程任务直接读取该入口。首次使用时可用 `$pstack:poteto-mode` 验证。
 
